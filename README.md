@@ -16,6 +16,7 @@
     - [Provisioning PowerShell V2 connector](#provisioning-powershell-v2-connector)
       - [Correlation configuration](#correlation-configuration)
       - [Field mapping](#field-mapping)
+      - [Account import](#account-import)
     - [Connection settings](#connection-settings)
     - [Prerequisites](#prerequisites)
     - [Obtaining API credentials](#obtaining-api-credentials)
@@ -29,7 +30,7 @@
 
 ## Introduction
 
-_HelloID-Conn-Prov-Target-Nmbrs_ is a _target_ connector. _Nmbrs_ provides a set of REST APIs that allow you to programmatically interact with its data. This connector writes the business email address (`EmailWork`) of an existing employee back to Nmbrs. It does not create employees in Nmbrs.
+_HelloID-Conn-Prov-Target-Nmbrs_ is a _target_ connector. _Nmbrs_ provides a set of REST APIs that allow you to programmatically interact with its data. This connector writes the business email address (`EmailWork`) of an existing employee back to Nmbrs. It does not create employees in Nmbrs. Existing business email addresses can be imported into HelloID with the account import.
 
 > [!NOTE]
 > Version 2.0.0 of this connector uses the Nmbrs **REST API** with OAuth 2.0. The deprecated SOAP API (`/soap/v3/EmployeeService.asmx`) is no longer used. See [Migrating from the SOAP version](#migrating-from-the-soap-version).
@@ -41,6 +42,7 @@ The following lifecycle actions are available:
 | create.ps1                              | Correlates a HelloID person with an existing Nmbrs employee. No account is created. |
 | update.ps1                              | Updates the business email address (`EmailWork`) when it differs from Nmbrs.       |
 | delete.ps1                              | Clears the business email address (`EmailWork`) in Nmbrs.                           |
+| import.ps1                              | Imports the Nmbrs employees with a business email address as existing accounts.     |
 | configuration.json                      | Default _configuration.json_                                                        |
 | fieldMapping.json                       | Default _fieldMapping.json_                                                         |
 | GetRefreshTokenFromAuthorisationCode.ps1 | Helper script to generate the initial refresh token                                |
@@ -79,6 +81,17 @@ The field mapping can be imported by using the _fieldMapping.json_ file.
 | Id        | Create           | The Nmbrs REST EmployeeId. Mapped to `Person.ExternalId`.                                  |
 | EmailWork | Create, Update   | Business email address (`personalInfo.contactInfo.businessEmail`). Default: AD `mail`.     |
 | EmailWork | Delete           | Fixed empty value, which clears the business email address in Nmbrs.                      |
+| Id        | Import           | The Nmbrs REST EmployeeId of the imported account.                                         |
+| EmailWork | Import           | The business email address of the imported account.                                        |
+
+#### Account import
+
+The `import.ps1` script imports the existing accounts from Nmbrs, so they can be linked to HelloID persons with the account entitlement import.
+
+- All employees of the companies the app has access to are read. Use the `CompanyName` setting to import only one or more specific companies (comma separated).
+- Only employees with a business email address are imported as an account. The account reference is the REST EmployeeId (GUID).
+- Employees of type `formerPayroll`, `formerExternal` or `rejectedApplicant` are imported as disabled accounts.
+- The import reads every employee separately (`GET /employees/{employeeId}`), so the import can take some time for a large Nmbrs environment.
 
 ### Connection settings
 
@@ -94,6 +107,7 @@ The following settings are required to connect to the API.
 | SubscriptionKey      | The subscription key (Primary Key) of the Nmbrs API subscription                                                                                  | Yes       |
 | RefreshToken         | The initial refresh token, generated with `GetRefreshTokenFromAuthorisationCode.ps1`                                                              | Yes       |
 | RefreshTokenSaveFile | Full path of the file on the HelloID agent server where the encrypted tokens are saved, e.g. `C:\HelloID\Nmbrs\target_token.json`                 | Yes       |
+| CompanyName          | Comma separated list of Nmbrs company names to import accounts from. Leave empty to import all companies. Only used by the account import         | No        |
 | proxyAddress         | The address of the proxy                                                                                                                          | No        |
 | isDebug              | When toggled, debug logging will be displayed                                                                                                     | No        |
 
@@ -108,7 +122,12 @@ The previous settings `UserName`, `Token`, `Domain` and `version` (SOAP) are no 
 
 ### Obtaining API credentials
 
-1. Log in to the Nmbrs partner portal (partner-portal.nmbrsapp.com) and go to **My Integrations**. Create a new app definition, or use an existing one. Here you find the **Client ID** and can create a **Client Secret**. Set the redirect URI to `http://localhost:8080`, or another unused local URL.
+> [!IMPORTANT]
+> Create a **separate client ID, client secret and initial refresh token** for this target connector. Do not reuse the credentials of the Nmbrs source connector or of any other integration:
+> - The target connector needs write access (scope `employee.info`), while the source connector only needs read access.
+> - Nmbrs rotates the refresh token on every use. When two connectors share one refresh token, the token of the other connector becomes invalid and that connector stops working.
+
+1. Log in to the Nmbrs partner portal (partner-portal.nmbrsapp.com) and go to **My Integrations**. Create a new app definition for this target connector. Here you find the **Client ID** and can create a **Client Secret**. Set the redirect URI to `http://localhost:8080`, or another unused local URL.
 2. In **Products**, add a subscription for your Nmbrs environment. The **SubscriptionKey** is the Primary Key of the subscription, which is shown in your user profile.
 3. Generate the initial refresh token:
    - Fill in the client ID, client secret and redirect URI in `GetRefreshTokenFromAuthorisationCode.ps1`.
@@ -143,7 +162,8 @@ The previous settings `UserName`, `Token`, `Domain` and `version` (SOAP) are no 
 3. Configure the correlation. See [Correlation configuration](#correlation-configuration).
 4. Import `fieldMapping.json` and adjust the `EmailWork` mapping if needed.
 5. In the `System` tab, select the option to execute on-premises.
-6. Test with a single person (preview/dry run first) before enabling enforcement for all persons.
+6. Optional: run the account entitlement import to import the existing business email addresses from Nmbrs.
+7. Test with a single person (preview/dry run first) before enabling enforcement for all persons.
 
 ## Migrating from the SOAP version
 

@@ -2,10 +2,14 @@
 
 All notable changes to this project will be documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com), and this project adheres to [Semantic Versioning](https://semver.org).
 
-## [2.0.0] - 2026-11-23
+## [2.0.0] - 2026-12-07
 
 ### Added
 
+- Account import (`import.ps1`): imports the Nmbrs employees with a business email address as existing accounts. Former and rejected employees are imported as disabled accounts.
+- Optional configuration setting `CompanyName` to limit the account import to one or more companies.
+- `Import` mapping for the `Id` and `EmailWork` fields.
+- README: a separate client ID, client secret and initial refresh token must be created for this target connector.
 - OAuth 2.0 authentication (refresh token flow) with client ID, client secret and subscription key (`X-Subscription-Key`).
 - Token cache in `RefreshTokenSaveFile`: the rotating refresh token and the access token are saved encrypted (DPAPI). A valid access token is reused.
 - Named mutex around the token file, so parallel target actions on the agent do not use the same refresh token twice.

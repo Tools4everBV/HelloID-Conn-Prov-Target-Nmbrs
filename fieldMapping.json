@@ -19,6 +19,13 @@
           "Value": "\"\"",
           "UsedInNotifications": false,
           "StoreInAccountData": false
+        },
+        {
+          "MapForActions": ["Import"],
+          "MappingMode": "None",
+          "Value": "\"\"",
+          "UsedInNotifications": false,
+          "StoreInAccountData": true
         }
       ]
     },
@@ -31,6 +38,13 @@
           "MapForActions": ["Create"],
           "MappingMode": "Field",
           "Value": "\"Person.ExternalId\"",
+          "UsedInNotifications": false,
+          "StoreInAccountData": true
+        },
+        {
+          "MapForActions": ["Import"],
+          "MappingMode": "None",
+          "Value": "\"\"",
           "UsedInNotifications": false,
           "StoreInAccountData": true
         }

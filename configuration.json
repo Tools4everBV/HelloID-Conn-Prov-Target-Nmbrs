@@ -83,6 +83,16 @@
     }
   },
   {
+    "key": "CompanyName",
+    "type": "input",
+    "defaultValue": "",
+    "templateOptions": {
+      "label": "Company name(s)",
+      "description": "Optional. Comma separated list of Nmbrs company names to import accounts from. Leave empty to import all companies the app has access to. Only used by the account import.",
+      "required": false
+    }
+  },
+  {
     "key": "proxyAddress",
     "type": "input",
     "defaultValue": "",
