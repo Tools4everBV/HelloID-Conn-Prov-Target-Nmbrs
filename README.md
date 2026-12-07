@@ -130,10 +130,13 @@ The previous settings `UserName`, `Token`, `Domain` and `version` (SOAP) are no 
 1. Log in to the Nmbrs partner portal (partner-portal.nmbrsapp.com) and go to **My Integrations**. Create a new app definition for this target connector. Here you find the **Client ID** and can create a **Client Secret**. Set the redirect URI to `http://localhost:8080`, or another unused local URL.
 2. In **Products**, add a subscription for your Nmbrs environment. The **SubscriptionKey** is the Primary Key of the subscription, which is shown in your user profile.
 3. Generate the initial refresh token:
-   - Fill in the client ID, client secret and redirect URI in `GetRefreshTokenFromAuthorisationCode.ps1`.
-   - Open the printed URL in a browser, log in with a Nmbrs account that is allowed to change employee personal info, and give consent.
-   - Copy the `code` value from the address bar of the redirect page into the script and run the rest of the script.
-   - Copy the refresh token from the result file into the `RefreshToken` setting of the connector and remove the result file.
+   - Open the URL from the header of `GetRefreshTokenFromAuthorisationCode.ps1` in a browser, after you fill in your client ID. Log in with a Nmbrs account that is allowed to change employee personal info, and give consent. The URL requests these scopes:
+     `offline_access company.info.read employee.info.read employee.info employee.employment.read employee.payment.read debtor.info.read employee.orgstructure.read`
+     The scope `employee.info` is required, because the connector writes the business email address to Nmbrs.
+   - You are redirected to `http://localhost:8080`, which shows a "not found" page. Copy the `code` value from the address bar.
+   - Fill in the client ID, client secret and code in the script and run it. The script returns the refresh token.
+   - Paste the refresh token in the `RefreshToken` setting of the connector.
+   - The first attempt usually fails with an error that the token could not be retrieved. Repeat the steps with a new code: the second attempt returns the refresh token.
 
 > [!IMPORTANT]
 > Do not use this refresh token anywhere else. Nmbrs invalidates a refresh token after each use and returns a new one.

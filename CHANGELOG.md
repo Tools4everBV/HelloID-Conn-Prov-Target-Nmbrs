@@ -14,7 +14,7 @@ All notable changes to this project will be documented in this file. The format 
 - Token cache in `RefreshTokenSaveFile`: the rotating refresh token and the access token are saved encrypted (DPAPI). A valid access token is reused.
 - Named mutex around the token file, so parallel target actions on the agent do not use the same refresh token twice.
 - Automatic fallback to the `RefreshToken` from the configuration when the saved refresh token is invalid.
-- Helper script `GetRefreshTokenFromAuthorisationCode.ps1` to generate the initial refresh token (scopes `offline_access employee.info.read employee.info`).
+- Helper script `GetRefreshTokenFromAuthorisationCode.ps1` to generate the initial refresh token (scopes `offline_access company.info.read employee.info.read employee.info employee.employment.read employee.payment.read debtor.info.read employee.orgstructure.read`).
 - Configuration settings `BaseUrl`, `TokenUrl`, `TokenHost`, `Client_id`, `Client_secret`, `SubscriptionKey`, `RefreshToken`, `RefreshTokenSaveFile` and `isDebug`.
 - Settings `$script:UpdatePersonalInfoPath` and `$script:ReadOnlyPersonalInfoProperties` at the top of `update.ps1` and `delete.ps1`.
 
